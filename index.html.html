@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Treinamentos: Excel & Smartsheet</title>
+  <style>
+    :root {
+      --excel: #107c41;
+      --excel-dark: #0b5a2f;
+      --excel-light: #e6f4ec;
+      --ss-blue: #1a56db;
+      --ss-blue-dark: #1340a8;
+      --ss-blue-light: #ebf3ff;
+      --navy: #0f2537;
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --border: #d4dce6;
+      --text: #182230;
+      --muted: #556275;
+      --warning-bg: #fff8dc;
+      --warning-border: #d9a404;
+      --error-bg: #ffecec;
+      --error-border: #cf222e;
+      --success-bg: #e3f9ec;
+      --success-border: #15803d;
+      --accent: var(--excel);
+      --accent-dark: var(--excel-dark);
+      --accent-light: var(--excel-light);
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(15, 37, 55, 0.07);
+    }
+
+    body[data-track="smartsheet"] {
+      --accent: var(--ss-blue);
+      --accent-dark: var(--ss-blue-dark);
+      --accent-light: var(--ss-blue-light);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--accent));
+      color: #fff;
+      padding: 16px 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      transition: background 0.25s ease;
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+    }
+
+    .brand h1 { font-size: 1.22rem; font-weight: 700; }
+    .brand p { font-size: 0.84rem; opacity: 0.9; }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .track-switcher {
+      display: flex;
+      background: rgba(0, 0, 0, 0.24);
+      padding: 4px;
+      border-radius: 9px;
+      gap: 4px;
+    }
+
+    .track-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.85);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .track-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+
+    .track-btn.active {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .progress-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.24);
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      min-width: 260px;
+    }
+
+    .progress-meta { flex: 1; }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #4ade80;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    body[data-track="smartsheet"] .progress-fill {
+      background: #38bdf8;
+    }
+
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover { background: rgba(255, 255, 255, 0.28); }
+
+    .container {
+      max-width: 1240px;
+      margin: 22px auto;
+      padding: 0 18px 40px;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 16px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .sidebar-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .sidebar-count {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+
+    .group-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 12px 4px 6px;
+    }
+
+    .group-label:first-child { margin-top: 2px; }
+
+    .nav-list { display: flex; flex-direction: column; gap: 5px; }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text);
+      font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }
+
+    .nav-item:hover { background: #f1f5f9; }
+
+    .nav-item.active {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      font-weight: 600;
+    }
+
+    .nav-item .mod-num {
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .nav-item.active .mod-num { color: var(--accent-dark); }
+
+    .status-pill {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #eaeef4;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-pill.done {
+      background: var(--success-bg);
+      color: var(--success-border);
+    }
+
+    .tips-card {
+      margin-top: 14px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.8rem;
+    }
+
+    .tips-card h4 {
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+      color: var(--navy);
+    }
+
+    .tip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px dashed #dde5ef;
+      gap: 8px;
+    }
+
+    .tip-row:last-child { border-bottom: none; }
+
+    code {
+      background: #e6ecf5;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.79rem;
+      color: #0f172a;
+    }
+
+    .main-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .module-header {
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .module-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: var(--accent-light);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .module-header h2 { font-size: 1.38rem; line-height: 1.25; }
+    .module-desc { color: var(--muted); font-size: 0.94rem; margin-top: 4px; }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .concept-box {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .concept-box h4 {
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      color: var(--navy);
+    }
+
+    .concept-box p { font-size: 0.84rem; color: var(--muted); }
+
+    /* Grid / Sheet Simulator */
+    .ss-shell {
+      border: 1px solid #c3cedb;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+      margin-bottom: 18px;
+    }
+
+    .ss-topbar {
+      background: #f3f6fb;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .view-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .view-tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .view-tab.active {
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: #fff;
+    }
+
+    .formula-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .cell-badge {
+      padding: 4px 9px;
+      background: #fff;
+      border: 1px solid #c4ceda;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .ss-input, .excel-input {
+      flex: 1;
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid #c4ceda;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .ss-input:focus, .excel-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(16, 124, 65, 0.14);
+    }
+
+    body[data-track="smartsheet"] .ss-input:focus {
+      box-shadow: 0 0 0 2px rgba(26, 86, 219, 0.16);
+    }
+
+    .sheet-scroll { overflow-x: auto; }
+
+    table.ss-grid {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+      font-size: 0.86rem;
+    }
+
+    table.ss-grid th,
+    table.ss-grid td {
+      border: 1px solid #dce3ec;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    table.ss-grid th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .col-type {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .row-num {
+      width: 38px;
+      text-align: center !important;
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .parent-row td {
+      background: #f8fbff;
+      font-weight: 700;
+    }
+
+    .child-indent {
+      padding-left: 24px !important;
+      position: relative;
+    }
+
+    .child-indent::before {
+      content: "↳";
+      position: absolute;
+      left: 9px;
+      color: var(--ss-blue);
+      font-weight: 700;
+    }
+
+    .target-cell {
+      background: #fffbeb !important;
+      border: 1.5px dashed #d97706 !important;
+      cursor: pointer;
+    }
+
+    .selected-cell {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .pill-green { background: #dcfce7; color: #166534; }
+    .pill-yellow { background: #fef9c3; color: #854d0e; }
+    .pill-blue { background: #dbeafe; color: #1e40af; }
+
+    .gantt-bar-wrap {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 14px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gantt-bar {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--ss-blue);
+    }
+
+    .gantt-bar.done { background: #0d9488; }
+
+    .kanban-board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+
+    .kanban-col {
+      background: #eef2f7;
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .kanban-col h4 {
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kanban-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 0.83rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .exercise-panel {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .exercise-panel h3 {
+      font-size: 1rem;
+      margin-bottom: 8px;
+      color: var(--navy);
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .task-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .task-item.passed {
+      border-color: var(--success-border);
+      background: #f2fbf5;
+    }
+
+    .task-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eaeef4;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .task-item.passed .task-badge {
+      background: var(--success-bg);
+      color: var(--success-border);
+    }
+
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .wf-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .wf-card label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .wf-card select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #c4ceda;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      background: #fff;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover:not(:disabled) { background: #f1f5f9; }
+    .btn:disabled { opacity: 0.45; cursor: default; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--accent-dark);
+      border-color: transparent;
+    }
+
+    .btn-ghost:hover { background: var(--accent-light); }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.success { background: var(--success-bg); border: 1px solid var(--success-border); color: #14532d; }
+    .feedback.error { background: var(--error-bg); border: 1px solid var(--error-border); color: #881337; }
+    .feedback.hint { background: var(--warning-bg); border: 1px solid var(--warning-border); color: #713f12; }
+
+    .quiz-card {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-q { font-weight: 600; margin-bottom: 10px; font-size: 0.94rem; }
+
+    .quiz-options { display: flex; flex-direction: column; gap: 7px; }
+
+    .quiz-opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.87rem;
+    }
+
+    .quiz-opt.correct { background: var(--success-bg); border-color: var(--success-border); }
+    .quiz-opt.wrong { background: var(--error-bg); border-color: var(--error-border); }
+
+    .quiz-explain {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: none;
+    }
+
+    .quiz-explain.show { display: block; }
+
+    .cert-box {
+      display: none;
+      margin-top: 16px;
+      padding: 20px;
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--accent-light), #ffffff);
+      text-align: center;
+    }
+
+    .cert-box.show { display: block; }
+    .cert-box h3 { color: var(--navy); margin-bottom: 6px; }
+
+    .module-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mini-tip { font-size: 0.82rem; color: var(--muted); margin-bottom: 10px; }
+
+    .field-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+      color: var(--navy);
+    }
+  </style>
+</head>
+<body data-track="excel">
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge" id="brandBadge">XL</div>
+        <div>
+          <h1>Portal de Treinamentos: Excel & Smartsheet</h1>
+          <p id="brandSubtitle">Trilha Excel Aplicado à Engenharia (31 aulas) e Smartsheet Interativo (6 módulos)</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="track-switcher" role="tablist" aria-label="Selecionar trilha">
+          <button class="track-btn active" data-track-btn="excel">Excel (31 aulas)</button>
+          <button class="track-btn" data-track-btn="smartsheet">Smartsheet (6 módulos)</button>
+        </div>
+
+        <div class="progress-box">
+          <div class="progress-meta">
+            <div class="progress-label">
+              <span>Progresso Geral</span>
+              <span id="progressText">0 / 37 etapas</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+          <button class="btn-reset" id="resetBtn" title="Reiniciar progresso">Reiniciar</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main-card" id="mainContent"></main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "portal-excel-smartsheet-v1";
+
+    // =========================================================================
+    // DADOS: TRILHA EXCEL (31 aulas)
+    // =========================================================================
+    const EXCEL_CASES = [["Endereços e intervalos", "Colunas usam letras e linhas usam números. B2 é a interseção entre coluna B e linha 2; B2:B4 inclui três células. O sinal = inicia uma fórmula.", "Escreva uma fórmula que mostre o valor de B2.", "Material|Estoque\nFiltro|12\nVálvula|7", "=B2", "12"], ["Tipos e formatação", "Formatar muda a apresentação, não o valor. No Excel, 0,25 em formato Percentual aparece como 25%. Códigos com zeros iniciais podem ser armazenados como texto.", "Qual valor aparece ao formatar B2 como percentual? Digite com o sinal %.", "Indicador|Valor\nTaxa|0,25", "25%", "25%"], ["Operações e precedência", "Multiplicação e divisão vêm antes de adição e subtração. Use parênteses para mudar a ordem.", "Some as quantidades e multiplique o total pelo preço.", "Qtd. A|Qtd. B|Preço\n4|6|5", "=(A2+B2)*C2", "50"], ["SOMA e MÉDIA", "SOMA acumula valores; MÉDIA divide a soma pela quantidade de números. Use dois pontos para indicar um intervalo contínuo.", "Calcule a média das três leituras.", "Leitura\n10\n14\n18", "=MÉDIA(A2:A4)", "14"], ["Copiar fórmulas e fixar referências", "A2 é relativa. $B$2 fixa coluna e linha ao copiar; $B2 fixa só a coluna; B$2 fixa só a linha. No Excel para Windows, F4 alterna essas opções durante a edição.", "Se =A2*$B$2 está em C2, qual fórmula aparece ao copiá-la para C3?", "Base|Taxa fixa|Resultado\n100|10%|10\n200||", "=A3*$B$2", "20"], ["Ordenar e filtrar", "Ordenar muda a ordem das linhas; filtrar oculta linhas que não atendem ao critério. Trabalhe com a tabela inteira para manter cada registro associado aos seus campos.", "Filtre mentalmente por status Aberto e ordene por Prazo (dias) em ordem crescente. Qual código aparece primeiro?", "Código|Status|Prazo (dias)\nP01|Aberto|5\nP02|Fechado|1\nP03|Aberto|2", "P03", "P03"], ["Tabelas e cabeçalhos", "Uma tabela bem estruturada tem um cabeçalho por coluna, um registro por linha e não usa linhas vazias como separadores. No Excel, use Inserir > Tabela para ativar filtros e facilitar expansões.", "Qual coluna identifica cada registro sem repetição? Digite o cabeçalho.", "ID|Área|Status\n101|Teste|Aberto\n102|Teste|Aberto", "ID", "ID"], ["SE e comparação", "SE(teste; valor_se_verdadeiro; valor_se_falso) seleciona o resultado. Textos na fórmula ficam entre aspas. >= significa maior ou igual.", "Retorne OK quando a leitura for maior ou igual à meta e Revisar caso contrário. Use A2 e B2.", "Leitura|Meta\n18|20", "=SE(A2>=B2;\"OK\";\"Revisar\")", "Revisar"], ["SOMASE e CONT.SE", "CONT.SE(intervalo; critério) conta linhas. SOMASE(intervalo_do_critério; critério; intervalo_da_soma) soma valores das linhas correspondentes.", "Use SOMASE para somar as quantidades com status Pago.", "Status|Quantidade\nPago|10\nAberto|8\nPago|5", "=SOMASE(A2:A4;\"Pago\";B2:B4)", "15"], ["PROCX e busca exata", "PROCX(valor; intervalo_de_busca; intervalo_de_retorno) busca uma correspondência exata por padrão. Em versões sem PROCX, use PROCV com FALSO se a chave estiver na primeira coluna.", "Use PROCX para retornar o item do código em D2.", "Código|Item| |Consulta\nE01|Filtro||E02\nE02|Válvula||", "=PROCX(D2;A2:A3;B2:B3)", "Válvula"], ["Interpretar erros", " #DIV/0! indica divisão por zero; #N/D geralmente indica que a busca não encontrou correspondência; #REF! indica referência inválida. Corrija a causa antes de esconder o erro.", "Qual código de erro o Excel mostra para =A2/B2 nesta tabela?", "Numerador|Denominador\n24|0", "#DIV/0!", "#DIV/0!"], ["Tabela dinâmica e gráficos", "Em Inserir > Tabela Dinâmica, arraste Área para Linhas e Horas para Valores. Confirme que o resumo usa Soma, não Contagem. Use um gráfico de colunas para comparar áreas.", "Simule a tabela dinâmica: qual é a soma de horas da área Teste? Digite só o número.", "Área|Horas\nTeste|3\nCampo|5\nTeste|4", "7", "7"], ["Introdução", "A letra identifica a coluna e o número identifica a linha. Fórmulas começam com =.", "Mostre em C2 o valor de B2.", "Item|Quantidade\nFiltro|12", "=B2", "12"], ["Insumos — ETA", "Multiplique consumo diário pelo número de dias para planejar o estoque.", "Calcule a necessidade em kg.", "Insumo|kg/dia|Dias\nInsumo A|8|5", "=B2*C2", "40 kg"], ["Vendas semestrais", "Use SOMA para agregar um intervalo contínuo.", "Calcule o total do semestre.", "Mês|Unidades\nJan|12\nFev|14\nMar|10\nAbr|18\nMai|20\nJun|16", "=SOMA(B2:B7)", "90"], ["Apontamento de horas", "Subtraia a pausa da diferença entre fim e início. As horas aqui são decimais.", "Calcule as horas líquidas.", "Início|Fim|Pausa\n8|17|1", "=B2-A2-C2", "8 h"], ["Cidades", "PROCX pesquisa um código e retorna a cidade no intervalo indicado.", "Busque a cidade do código em D2.", "Código|Cidade|UF|Consulta\n101|Campinas|SP|102\n102|Curitiba|PR|", "=PROCX(D2;A2:A3;B2:B3)", "Curitiba"], ["Estruturação dos dados", "Uma linha por registro e um cabeçalho por coluna facilitam filtros e totais.", "Conte os registros numéricos na coluna ID.", "ID|Status\n101|Aberto\n102|Fechado\n103|Aberto", "=CONT.NÚM(A2:A4)", "3"], ["Encomendas I", "Multiplique quantidade e preço unitário para obter o subtotal.", "Calcule o subtotal da encomenda.", "Pedido|Quantidade|Preço unitário\nE01|4|25", "=B2*C2", "R$ 100"], ["Encomendas II", "SOMASE agrega somente os pedidos que atendem ao critério.", "Some os valores dos pedidos pagos.", "Status|Valor\nPago|100\nAberto|70\nPago|30", "=SOMASE(A2:A4;\"Pago\";B2:B4)", "R$ 130"], ["Análise visual", "Identifique o pico antes de montar um gráfico de colunas: mês no eixo horizontal, unidades no vertical.", "Encontre o maior valor.", "Mês|Unidades\nJan|12\nFev|18\nMar|14", "=MÁXIMO(B2:B4)", "18"], ["Funções I", "MÉDIA calcula a média aritmética das medições.", "Calcule a média.", "Amostra|Medição\nA|10\nB|14\nC|12", "=MÉDIA(B2:B4)", "12"], ["Funções II", "SE escolhe um resultado quando a condição é verdadeira e outro quando é falsa.", "Retorne OK se o valor atingir a meta; caso contrário, Revisar.", "Valor|Meta\n9|10", "=SE(A2>=B2;\"OK\";\"Revisar\")", "Revisar"], ["Funções III", "CONT.SE conta as células que atendem ao critério indicado.", "Conte os registros pendentes.", "Status\nPendente\nConcluído\nPendente", "=CONT.SE(A2:A4;\"Pendente\")", "2"], ["Funções IV", "PROCV com FALSO busca uma correspondência exata na primeira coluna.", "Encontre a categoria para o código em C2.", "Código|Categoria|Consulta\n10|Peças|20\n20|Serviços|", "=PROCV(C2;A2:B3;2;FALSO)", "Serviços"], ["Funções V", "SEERRO permite exibir uma mensagem quando o cálculo falha.", "Divida A2 por B2. Em caso de erro, retorne Indisponível.", "Numerador|Denominador\n24|0", "=SEERRO(A2/B2;\"Indisponível\")", "Indisponível"], ["Plano de saúde", "Calcule o custo anual a partir de uma mensalidade fictícia.", "Multiplique a mensalidade pela quantidade de meses.", "Mensalidade|Meses\n180|12", "=A2*B2", "R$ 2.160"], ["Investimento", "Com juros compostos, eleve (1 + taxa) ao número de períodos.", "Calcule o saldo final, sem aportes.", "Capital|Taxa mensal|Meses\n1000|10%|2", "=A2*(1+B2)^C2", "R$ 1.210"], ["Cadastro de vendas", "Uma regra de validação pode restringir os status permitidos. CONT.SE ajuda a auditar a base.", "Conte as vendas canceladas.", "Venda|Status\nV01|Cancelada\nV02|Confirmada\nV03|Confirmada", "=CONT.SE(B2:B4;\"Cancelada\")", "1"], ["Calibração", "O erro absoluto é a distância entre a leitura e o valor de referência.", "Calcule o erro absoluto com ABS.", "Referência|Leitura\n100|97", "=ABS(B2-A2)", "3"], ["Lista de contatos", "Use identificadores únicos para localizar registros. Aqui, os registros são departamentos fictícios.", "Consulte o departamento pelo código em C2.", "Código|Departamento|Consulta\n01|Operações|02\n02|Engenharia|", "=PROCX(C2;A2:A3;B2:B3)", "Engenharia"]];
+
+    const EXCEL_GROUPS = [
+      { label: "Preparação · Básico", start: 0, end: 7 },
+      { label: "Preparação · Intermediário", start: 7, end: 12 },
+      { label: "Aplicação · Engenharia", start: 12, end: 31 }
+    ];
+
+    function getExcelGroupLabel(idx) {
+      const g = EXCEL_GROUPS.find((grp) => idx >= grp.start && idx < grp.end);
+      return g ? g.label : "Aplicação · Engenharia";
+    }
+
+    // =========================================================================
+    // DADOS: TRILHA SMARTSHEET (6 módulos)
+    // =========================================================================
+    const SS_MODULES = [
+      { id: "m1", num: "Módulo 1", title: "Fundamentos e Tipos de Coluna" },
+      { id: "m2", num: "Módulo 2", title: "Hierarquia e Visões (Grid, Gantt, Card)" },
+      { id: "m3", num: "Módulo 3", title: "Fórmulas no Smartsheet (@row e CHILDREN)" },
+      { id: "m4", num: "Módulo 4", title: "Automações e Alertas" },
+      { id: "m5", num: "Módulo 5", title: "Formulários, Relatórios e Dashboards" },
+      { id: "m6", num: "Módulo 6", title: "Quiz Final de Certificação" }
+    ];
+
+    const SS_M2_TASKS = [
+      { id: 1, name: "Fase 1: Planejamento", parent: true, status: "Concluído", owner: "Ana", start: 0, width: 45, done: true },
+      { id: 2, name: "Levantar requisitos", parent: false, status: "Concluído", owner: "Ana", start: 0, width: 22, done: true },
+      { id: 3, name: "Aprovar escopo", parent: false, status: "Concluído", owner: "Bruno", start: 22, width: 23, done: true },
+      { id: 4, name: "Fase 2: Execução", parent: true, status: "Em andamento", owner: "Carla", start: 45, width: 55, done: false },
+      { id: 5, name: "Configurar planilha", parent: false, status: "Em andamento", owner: "Carla", start: 45, width: 30, done: false },
+      { id: 6, name: "Validar automações", parent: false, status: "Não iniciado", owner: "Diego", start: 75, width: 25, done: false }
+    ];
+
+    const SS_QUIZ = [
+      {
+        id: "q1",
+        q: "1. Como o Smartsheet referencia a célula da coluna 'Valor' na mesma linha da fórmula?",
+        opts: ["Valor@linha", "[Valor]@row", "$Valor$1", "ROW(Valor)"],
+        ans: 1,
+        explain: "Colunas com ou sem espaço são referenciadas com colchetes e @row: [Valor]@row."
+      },
+      {
+        id: "q2",
+        q: "2. Qual função soma todos os valores das linhas filhas abaixo de uma linha pai?",
+        opts: ["=SOMA(FILHOS())", "=SUM(CHILDREN())", "=TOTAL(SUB())", "=SUM(BELOW())"],
+        ans: 1,
+        explain: "As funções do Smartsheet são em inglês; CHILDREN() captura todas as linhas subordinadas."
+      },
+      {
+        id: "q3",
+        q: "3. Qual tipo de coluna é indispensável para habilitar o Gráfico de Gantt?",
+        opts: ["Caixa de Seleção", "Lista Suspensa", "Data (Date)", "Símbolos"],
+        ans: 2,
+        explain: "O Gráfico de Gantt depende de colunas do tipo Data para início e término."
+      },
+      {
+        id: "q4",
+        q: "4. Qual recurso permite coletar pedidos de várias áreas sem expor os registros já cadastrados?",
+        opts: ["Formulário (Form)", "Visão de Cartão", "Linha Pai", "Column Formula"],
+        ans: 0,
+        explain: "Formulários enviam novos registros diretamente para a planilha sem dar acesso de leitura à base."
+      },
+      {
+        id: "q5",
+        q: "5. Ao alterar o valor de uma tarefa dentro de um Relatório (Report), o que acontece?",
+        opts: [
+          "Nada muda na planilha original",
+          "Cria-se uma cópia separada",
+          "A alteração reflete automaticamente na planilha de origem",
+          "O relatório é bloqueado"
+        ],
+        ans: 2,
+        explain: "Relatórios no Smartsheet são bidirecionais: editar no relatório atualiza a planilha original."
+      }
+    ];
+
+    // =========================================================================
+    // ESTADO UNIFICADO
+    // =========================================================================
+    const defaultState = () => ({
+      activeTrack: "excel",
+      excelIndex: 0,
+      excelAnswers: {},
+      ssActiveModule: "m1",
+      ssCompleted: { m1: false, m2: false, m3: false, m4: false, m5: false, m6: false },
+      ssM1Answers: { q1: "", q2: "", q3: "" },
+      ssM2View: "grid",
+      ssM2Indented: false,
+      ssM3Formulas: { r1_prog: "", r1_horas: "", r2_status: "" },
+      ssM3Selected: "r1_prog",
+      ssM4Workflow: { trigger: "", condition: "", action: "" },
+      ssM5Answers: { q1: "", q2: "" },
+      ssQuizAnswers: {}
+    });
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && saved.activeTrack) return { ...defaultState(), ...saved };
+      } catch {}
+      return defaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // HEADER & PROGRESSO GLOBAL
+    // =========================================================================
+    function updateHeaderAndProgress() {
+      document.body.setAttribute("data-track", state.activeTrack);
+      document.getElementById("brandBadge").textContent = state.activeTrack === "excel" ? "XL" : "SS";
+
+      document.querySelectorAll(".track-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-track-btn") === state.activeTrack);
+      });
+
+      const excelDone = EXCEL_CASES.filter((_, idx) => state.excelAnswers[idx]?.ok).length;
+      const ssDone = Object.values(state.ssCompleted).filter(Boolean).length;
+      const totalDone = excelDone + ssDone;
+      const totalAll = EXCEL_CASES.length + SS_MODULES.length;
+      const pct = Math.round((totalDone / totalAll) * 100);
+
+      document.getElementById("progressText").textContent = `${totalDone} / ${totalAll} etapas`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+    }
+
+    // =========================================================================
+    // SIDEBAR
+    // =========================================================================
+    function renderSidebar() {
+      const sb = document.getElementById("sidebar");
+      if (state.activeTrack === "excel") {
+        const excelDone = EXCEL_CASES.filter((_, idx) => state.excelAnswers[idx]?.ok).length;
+        let html = `
+          <div class="sidebar-header">
+            <span class="sidebar-title">Trilha Excel</span>
+            <span class="sidebar-count">${excelDone} / ${EXCEL_CASES.length}</span>
+          </div>
+        `;
+        EXCEL_GROUPS.forEach((grp) => {
+          html += `<div class="group-label">${grp.label}</div><div class="nav-list">`;
+          for (let j = grp.start; j < grp.end; j++) {
+            const done = !!state.excelAnswers[j]?.ok;
+            const active = state.excelIndex === j;
+            html += `
+              <button class="nav-item ${active ? "active" : ""}" data-excel-idx="${j}">
+                <div>
+                  <span class="mod-num">Aula ${j + 1}</span>
+                  <span>${escapeHtml(EXCEL_CASES[j][0])}</span>
+                </div>
+                <span class="status-pill ${done ? "done" : ""}">${done ? "✓" : "—"}</span>
+              </button>
+            `;
+          }
+          html += `</div>`;
+        });
+        sb.innerHTML = html;
+        sb.querySelectorAll("[data-excel-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.excelIndex = Number(btn.getAttribute("data-excel-idx"));
+            saveState();
+            renderAll();
+          });
+        });
+      } else {
+        const ssDone = Object.values(state.ssCompleted).filter(Boolean).length;
+        let html = `
+          <div class="sidebar-header">
+            <span class="sidebar-title">Trilha Smartsheet</span>
+            <span class="sidebar-count">${ssDone} / ${SS_MODULES.length}</span>
+          </div>
+          <div class="nav-list">
+        `;
+        SS_MODULES.forEach((mod) => {
+          const done = !!state.ssCompleted[mod.id];
+          const active = state.ssActiveModule === mod.id;
+          html += `
+            <button class="nav-item ${active ? "active" : ""}" data-ss-mod="${mod.id}">
+              <div>
+                <span class="mod-num">${mod.num}</span>
+                <span>${mod.title}</span>
+              </div>
+              <span class="status-pill ${done ? "done" : ""}">${done ? "Concluído" : "Pendente"}</span>
+            </button>
+          `;
+        });
+        html += `
+          </div>
+          <div class="tips-card">
+            <h4>Diferenças-Chave vs. Excel</h4>
+            <div class="tip-row"><span>Referência de coluna</span><code>[Coluna]@row</code></div>
+            <div class="tip-row"><span>Filhos na hierarquia</span><code>CHILDREN()</code></div>
+            <div class="tip-row"><span>Fórmula na coluna</span><code>Column Formula</code></div>
+            <div class="tip-row"><span>Sem células soltas</span><span>Base em linhas</span></div>
+            <div class="tip-row"><span>Visões nativas</span><span>Grid/Gantt/Card</span></div>
+          </div>
+        `;
+        sb.innerHTML = html;
+        sb.querySelectorAll("[data-ss-mod]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.ssActiveModule = btn.getAttribute("data-ss-mod");
+            saveState();
+            renderAll();
+          });
+        });
+      }
+    }
+
+    // =========================================================================
+    // RENDER PRINCIPAL
+    // =========================================================================
+    function renderAll() {
+      updateHeaderAndProgress();
+      renderSidebar();
+      const main = document.getElementById("mainContent");
+      if (state.activeTrack === "excel") {
+        renderExcelLesson(main);
+      } else {
+        const id = state.ssActiveModule;
+        if (id === "m1") renderSSM1(main);
+        else if (id === "m2") renderSSM2(main);
+        else if (id === "m3") renderSSM3(main);
+        else if (id === "m4") renderSSM4(main);
+        else if (id === "m5") renderSSM5(main);
+        else if (id === "m6") renderSSM6(main);
+      }
+    }
+
+    // =========================================================================
+    // RENDER: EXCEL (31 AULAS)
+    // =========================================================================
+    const normalizeExcel = (s) =>
+      String(s || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase()
+        .replace(/\s+/g, "")
+        .replace(/\$/g, "");
+
+    function renderExcelLesson(container) {
+      const i = state.excelIndex;
+      const [title, concept, task, grid, expected, resultPreview] = EXCEL_CASES[i];
+      const isFormula = expected.startsWith("=");
+      const savedAns = state.excelAnswers[i]?.text || "";
+      const isOk = !!state.excelAnswers[i]?.ok;
+
+      const rows = grid.split("\n").map((r) => r.split("|"));
+      const colHeaders = rows[0].map((_, idx) => `<th>${String.fromCharCode(65 + idx)}</th>`).join("");
+      const bodyRows = rows
+        .map((r, rIdx) => {
+          const cells = r.map((v) => (rIdx === 0 ? `<th>${escapeHtml(v)}</th>` : `<td>${escapeHtml(v)}</td>`)).join("");
+          return `<tr><td class="row-num">${rIdx + 1}</td>${cells}</tr>`;
+        })
+        .join("");
+
+      container.innerHTML = `
+        <div class="module-header">
+          <span class="module-tag">${getExcelGroupLabel(i)} • Aula ${i + 1} de ${EXCEL_CASES.length} • Dados Fictícios</span>
+          <h2>${escapeHtml(title)}</h2>
+          <p class="module-desc">${escapeHtml(concept)}</p>
+        </div>
+
+        <div class="ss-shell">
+          <div class="ss-topbar">
+            <span class="cell-badge">Planilha de Exemplo</span>
+            <span class="mini-tip" style="margin:0;">Referências de célula: Coluna (A, B, C...) + Linha (1, 2, 3...)</span>
+          </div>
+          <div class="sheet-scroll">
+            <table class="ss-grid">
+              <thead>
+                <tr><th class="row-num"></th>${colHeaders}</tr>
+              </thead>
+              <tbody>${bodyRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="exercise-panel">
+          <h3>Desafio Prático</h3>
+          <p class="mini-tip" style="font-size:0.92rem; color:var(--text);">${escapeHtml(task)}</p>
+
+          <form id="excelForm">
+            <label class="field-label" for="excelInput">${isFormula ? "Sua fórmula:" : "Sua resposta:"}</label>
+            <input
+              type="text"
+              id="excelInput"
+              class="excel-input"
+              value="${escapeHtml(savedAns)}"
+              placeholder="${isFormula ? "Comece com =" : "Digite sua resposta"}"
+              autocomplete="off"
+            />
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Verificar</button>
+              <button type="button" class="btn btn-ghost" id="excelShowBtn">Ver Gabarito</button>
+            </div>
+          </form>
+
+          <div class="feedback ${isOk ? "show success" : ""}" id="excelFeedback">
+            ${isOk ? `Correto! Resultado esperado: ${escapeHtml(resultPreview)}` : ""}
+          </div>
+        </div>
+
+        <div class="module-footer">
+          <button class="btn" id="excelPrev" ${i === 0 ? "disabled" : ""}>← Aula Anterior</button>
+          ${
+            i < EXCEL_CASES.length - 1
+              ? `<button class="btn btn-primary" id="excelNext">Próxima Aula →</button>`
+              : `<button class="btn btn-primary" id="goSmartsheetBtn">Ir para Trilha Smartsheet →</button>`
+          }
+        </div>
+      `;
+
+      document.getElementById("excelForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = document.getElementById("excelInput").value;
+        const ok =
+          i === 4
+            ? normalizeExcel(text) === normalizeExcel(expected) && /\$B\$2/i.test(text)
+            : normalizeExcel(text) === normalizeExcel(expected);
+
+        state.excelAnswers[i] = { text, ok };
+        saveState();
+        updateHeaderAndProgress();
+        renderSidebar();
+
+        const fb = document.getElementById("excelFeedback");
+        fb.className = "feedback show";
+        if (ok) {
+          fb.classList.add("success");
+          fb.textContent = `Correto! Resultado: ${resultPreview}`;
+        } else {
+          fb.classList.add("error");
+          if (!isFormula) {
+            fb.textContent = "Ainda não. Releia o enunciado e confira a tabela.";
+          } else if (i === 4) {
+            fb.textContent = "Confira a referência fixa: use $ antes da coluna e da linha ($B$2).";
+          } else if (text.trim().startsWith("=")) {
+            fb.textContent = "Confira os endereços das células, o nome da função e os separadores (;).";
+          } else {
+            fb.textContent = "Comece a fórmula com o sinal =.";
+          }
+        }
+      });
+
+      document.getElementById("excelShowBtn").addEventListener("click", () => {
+        const fb = document.getElementById("excelFeedback");
+        fb.className = "feedback show hint";
+        fb.textContent = `Gabarito: ${expected} → ${resultPreview}`;
+      });
+
+      document.getElementById("excelPrev").addEventListener("click", () => {
+        if (state.excelIndex > 0) {
+          state.excelIndex--;
+          saveState();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+
+      const nextBtn = document.getElementById("excelNext");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          state.excelIndex++;
+          saveState();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      const goSS = document.getElementById("goSmartsheetBtn");
+      if (goSS) {
+        goSS.addEventListener("click", () => {
+          state.activeTrack = "smartsheet";
+          saveState();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+    }
+
+    // =========================================================================
+    // RENDER: SMARTSHEET (6 MÓDULOS)
+    // =========================================================================
+    function goToSSModule(id) {
+      state.ssActiveModule = id;
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderSSM1(container) {
+      container.innerHTML = `
+        <div class="module-header">
+          <span class="module-tag">Smartsheet • Módulo 1 • Fundamentos</span>
+          <h2>Fundamentos e Tipos de Coluna</h2>
+          <p class="module-desc">Diferente do Excel, no Smartsheet cada coluna tem um tipo definido para garantir consistência nos dados, filtros, relatórios e automações.</p>
+        </div>
+
+        <div class="concept-grid">
+          <div class="concept-box">
+            <h4>Lista Suspensa (Dropdown)</h4>
+            <p>Padroniza opções (ex: <em>Em andamento</em>, <em>Concluído</em>), evitando erros de digitação e permitindo a Visão de Cartão (Kanban).</p>
+          </div>
+          <div class="concept-box">
+            <h4>Lista de Contatos</h4>
+            <p>Associa responsáveis por e-mail corporativo, permitindo enviar alertas automáticos e filtrar "Minhas Tarefas".</p>
+          </div>
+          <div class="concept-box">
+            <h4>Data (Date)</h4>
+            <p>Obrigatória para habilitar o Gráfico de Gantt, a Visão de Calendário e lembretes baseados em prazo.</p>
+          </div>
+          <div class="concept-box">
+            <h4>Símbolos e Caixa de Seleção</h4>
+            <p>Exibem semáforos (Verde/Amarelo/Vermelho) ou checkboxes para marcar entregas concluídas.</p>
+          </div>
+        </div>
+
+        <div class="exercise-panel">
+          <h3>Prática: Escolha o Tipo de Coluna Correto</h3>
+          <p class="mini-tip">Associe cada necessidade do projeto ao tipo de coluna adequado no Smartsheet.</p>
+
+          <div class="workflow-grid">
+            <div class="wf-card">
+              <label for="m1_q1">1. Definir o responsável para receber alertas por e-mail:</label>
+              <select id="m1_q1">
+                <option value="">Selecione...</option>
+                <option value="Texto/Número">Texto/Número</option>
+                <option value="Lista de Contatos">Lista de Contatos</option>
+                <option value="Símbolos">Símbolos</option>
+              </select>
+            </div>
+            <div class="wf-card">
+              <label for="m1_q2">2. Padronizar o Status e habilitar o quadro Kanban (Card View):</label>
+              <select id="m1_q2">
+                <option value="">Selecione...</option>
+                <option value="Lista Suspensa">Lista Suspensa (Dropdown)</option>
+                <option value="Data">Data</option>
+                <option value="Numeração Automática">Numeração Automática</option>
+              </select>
+            </div>
+            <div class="wf-card">
+              <label for="m1_q3">3. Habilitar o cronograma no Gráfico de Gantt:</label>
+              <select id="m1_q3">
+                <option value="">Selecione...</option>
+                <option value="Caixa de Seleção">Caixa de Seleção</option>
+                <option value="Texto/Número">Texto/Número</option>
+                <option value="Data">Colunas de Data (Início e Término)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="m1Verify">Verificar Respostas</button>
+          </div>
+          <div class="feedback" id="m1Feedback"></div>
+        </div>
+
+        <div class="module-footer">
+          <span class="mini-tip">Complete a verificação para registrar este módulo.</span>
+          <button class="btn btn-primary" id="ssToM2">Módulo 2 →</button>
+        </div>
+      `;
+
+      document.getElementById("m1_q1").value = state.ssM1Answers.q1;
+      document.getElementById("m1_q2").value = state.ssM1Answers.q2;
+      document.getElementById("m1_q3").value = state.ssM1Answers.q3;
+
+      document.getElementById("ssToM2").addEventListener("click", () => goToSSModule("m2"));
+
+      document.getElementById("m1Verify").addEventListener("click", () => {
+        const q1 = document.getElementById("m1_q1").value;
+        const q2 = document.getElementById("m1_q2").value;
+        const q3 = document.getElementById("m1_q3").value;
+        state.ssM1Answers = { q1, q2, q3 };
+
+        const fb = document.getElementById("m1Feedback");
+        fb.className = "feedback show";
+        if (q1 === "Lista de Contatos" && q2 === "Lista Suspensa" && q3 === "Data") {
+          state.ssCompleted.m1 = true;
+          fb.classList.add("success");
+          fb.textContent = "Correto! Escolher os tipos de coluna certos no início libera alertas, Gantt e Card View sem retrabalho.";
+        } else {
+          fb.classList.add("error");
+          fb.textContent = "Revise suas escolhas: e-mails usam Lista de Contatos, status padronizados usam Lista Suspensa e prazos no Gantt exigem colunas de Data.";
+        }
+        saveState();
+        updateHeaderAndProgress();
+        renderSidebar();
+      });
+    }
+
+    function renderSSM2(container) {
+      let viewHtml = "";
+      if (state.ssM2View === "grid") {
+        const rows = SS_M2_TASKS.map((t, idx) => {
+          const isChild = !t.parent && state.ssM2Indented;
+          const badge = t.status === "Concluído" ? "pill-green" : (t.status === "Em andamento" ? "pill-blue" : "pill-yellow");
+          return `
+            <tr class="${t.parent && state.ssM2Indented ? "parent-row" : ""}">
+              <td class="row-num">${idx + 1}</td>
+              <td class="${isChild ? "child-indent" : ""}">${t.name}</td>
+              <td>${t.owner}</td>
+              <td><span class="pill ${badge}">${t.status}</span></td>
+            </tr>
+          `;
+        }).join("");
+        viewHtml = `
+          <div class="sheet-scroll">
+            <table class="ss-grid">
+              <thead>
+                <tr>
+                  <th class="row-num">#</th>
+                  <th>Nome da Tarefa <span class="col-type">Primary Column</span></th>
+                  <th>Responsável <span class="col-type">Lista de Contatos</span></th>
+                  <th>Status <span class="col-type">Lista Suspensa</span></th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      } else if (state.ssM2View === "gantt") {
+        const rows = SS_M2_TASKS.map((t, idx) => `
+          <tr class="${t.parent && state.ssM2Indented ? "parent-row" : ""}">
+            <td class="row-num">${idx + 1}</td>
+            <td class="${!t.parent && state.ssM2Indented ? "child-indent" : ""}">${t.name}</td>
+            <td style="width:55%">
+              <div class="gantt-bar-wrap">
+                <div class="gantt-bar ${t.done ? "done" : ""}" style="left:${t.start}%; width:${t.width}%;"></div>
+              </div>
+            </td>
+          </tr>
+        `).join("");
+        viewHtml = `
+          <div class="sheet-scroll">
+            <table class="ss-grid">
+              <thead>
+                <tr>
+                  <th class="row-num">#</th>
+                  <th>Tarefa</th>
+                  <th>Linha do Tempo (Gantt Simulado)</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        const cols = ["Não iniciado", "Em andamento", "Concluído"];
+        const colsHtml = cols.map((col) => {
+          const cards = SS_M2_TASKS.filter((t) => !t.parent && t.status === col)
+            .map((t) => `<div class="kanban-card"><strong>${t.name}</strong><div style="color:var(--muted); margin-top:4px;">Resp.: ${t.owner}</div></div>`)
+            .join("");
+          return `<div class="kanban-col"><h4>${col}</h4>${cards || '<div class="mini-tip">Sem itens</div>'}</div>`;
+        }).join("");
+        viewHtml = `<div class="kanban-board">${colsHtml}</div>`;
+      }
+
+      container.innerHTML = `
+        <div class="module-header">
+          <span class="module-tag">Smartsheet • Módulo 2 • Estrutura e Visões</span>
+          <h2>Hierarquia (Pai/Filho) e Visões</h2>
+          <p class="module-desc">No Smartsheet, os mesmos dados podem ser visualizados em Grade (Grid), Gantt ou Cartões (Card View), e o recuo cria linhas Pai e Filho.</p>
+        </div>
+
+        <div class="concept-grid">
+          <div class="concept-box">
+            <h4>Recuo (Indent / Outdent)</h4>
+            <p>Ao recuar subtarefas abaixo de uma fase, você cria uma relação <strong>Pai → Filho</strong>, permitindo recolher seções e consolidar prazos.</p>
+          </div>
+          <div class="concept-box">
+            <h4>Alternância de Visões</h4>
+            <p>Não é preciso duplicar a planilha: a mesma base alimenta a tabela, o cronograma Gantt e o quadro Kanban.</p>
+          </div>
+        </div>
+
+        <div class="ss-shell">
+          <div class="ss-topbar">
+            <div class="view-tabs">
+              <button class="view-tab ${state.ssM2View === "grid" ? "active" : ""}" data-view="grid">Visão em Grade (Grid)</button>
+              <button class="view-tab ${state.ssM2View === "gantt" ? "active" : ""}" data-view="gantt">Visão de Gantt</button>
+              <button class="view-tab ${state.ssM2View === "card" ? "active" : ""}" data-view="card">Visão de Cartão (Kanban)</button>
+            </div>
+            <button class="btn" id="toggleIndentBtn">${state.ssM2Indented ? "Remover Recuo (Outdent)" : "Aplicar Recuo nas Subtarefas (Indent)"}</button>
+          </div>
+          ${viewHtml}
+        </div>
+
+        <div class="exercise-panel">
+          <h3>Desafio Prático</h3>
+          <p class="mini-tip">1) Aplique o recuo (<strong>Indent</strong>) para organizar as subtarefas abaixo de cada Fase. 2) Alterne para a <strong>Visão de Gantt</strong> ou <strong>Cartão</strong> e confirme.</p>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="m2Verify">Concluir Módulo 2</button>
+          </div>
+          <div class="feedback" id="m2Feedback"></div>
+        </div>
+
+        <div class="module-footer">
+          <button class="btn" id="ssToM1">← Módulo 1</button>
+          <button class="btn btn-primary" id="ssToM3">Módulo 3 →</button>
+        </div>
+      `;
+
+      document.getElementById("ssToM1").addEventListener("click", () => goToSSModule("m1"));
+      document.getElementById("ssToM3").addEventListener("click", () => goToSSModule("m3"));
+
+      container.querySelectorAll(".view-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.ssM2View = btn.getAttribute("data-view");
+          saveState();
+          renderSSM2(container);
+        });
+      });
+
+      document.getElementById("toggleIndentBtn").addEventListener("click", () => {
+        state.ssM2Indented = !state.ssM2Indented;
+        saveState();
+        renderSSM2(container);
+      });
+
+      document.getElementById("m2Verify").addEventListener("click", () => {
+        const fb = document.getElementById("m2Feedback");
+        fb.className = "feedback show";
+        if (state.ssM2Indented && state.ssM2View !== "grid") {
+          state.ssCompleted.m2 = true;
+          fb.classList.add("success");
+          fb.textContent = "Excelente! Você estruturou a hierarquia Pai/Filho e explorou outras visões dos mesmos dados.";
+        } else {
+          fb.classList.add("hint");
+          fb.textContent = "Para concluir: clique em 'Aplicar Recuo nas Subtarefas (Indent)' e alterne para a Visão de Gantt ou de Cartão.";
+        }
+        saveState();
+        updateHeaderAndProgress();
+        renderSidebar();
+      });
+    }
+
+    function normalizeSSFormula(str) {
+      return String(str || "").replace(/\s+/g, "").toUpperCase();
+    }
+
+    function evalSSM3Cell(key) {
+      const f = normalizeSSFormula(state.ssM3Formulas[key] || "");
+      if (key === "r1_prog") {
+        if (!f) return "—";
+        if (f === "=AVG(CHILDREN())") return "75%";
+        return "#ERRO";
+      }
+      if (key === "r1_horas") {
+        if (!f) return "—";
+        if (f === "=SUM(CHILDREN())") return "24 h";
+        return "#ERRO";
+      }
+      if (key === "r2_status") {
+        if (!f) return "—";
+        if (
+          f === '=IF([PROGRESSO]@ROW=1;"CONCLUÍDO";"EMANDAMENTO")' ||
+          f === '=IF([PROGRESSO]@ROW=1,"CONCLUÍDO","EMANDAMENTO")' ||
+          f === '=IF([PROGRESSO]@ROW=100%;"CONCLUÍDO";"EMANDAMENTO")' ||
+          f === '=IF([PROGRESSO]@ROW=100%,"CONCLUÍDO","EMANDAMENTO")'
+        ) {
+          return "Concluído";
+        }
+        return "#ERRO";
+      }
+      return "—";
+    }
+
+    function checkSSM3Task(key) {
+      const val = evalSSM3Cell(key);
+      return val !== "—" && val !== "#ERRO";
+    }
+
+    function renderSSM3(container) {
+      const tasks = [
+        { key: "r1_prog", label: "Linha 1 • Progresso (Pai)", desc: "Calcule a média do progresso das tarefas filhas usando =AVG(CHILDREN())." },
+        { key: "r1_horas", label: "Linha 1 • Horas (Pai)", desc: "Some as horas das tarefas filhas usando =SUM(CHILDREN())." },
+        { key: "r2_status", label: "Linha 2 • Status", desc: 'Use @row para retornar "Concluído" se [Progresso]@row = 1 (100%), senão "Em andamento".' }
+      ];
+
+      const selectedVal = state.ssM3Formulas[state.ssM3Selected] || "";
+
+      container.innerHTML = `
+        <div class="module-header">
+          <span class="module-tag">Smartsheet • Módulo 3 • Fórmulas Inteligentes</span>
+          <h2>Fórmulas no Smartsheet (@row e CHILDREN)</h2>
+          <p class="module-desc">No Smartsheet, as fórmulas usam o nome da coluna entre colchetes e <code>@row</code> em vez de letras e números como <code>A2</code>. As funções usam nomes em inglês (<code>SUM</code>, <code>AVG</code>, <code>IF</code>).</p>
+        </div>
+
+        <div class="concept-grid">
+          <div class="concept-box">
+            <h4>[Nome da Coluna]@row</h4>
+            <p>Refere-se à célula daquela coluna na <strong>linha atual</strong>. Facilita leitura e permite transformar em <em>Column Formula</em>.</p>
+          </div>
+          <div class="concept-box">
+            <h4>CHILDREN()</h4>
+            <p>Seleciona automaticamente todas as linhas filhas abaixo de uma linha pai: <code>=SUM(CHILDREN())</code>.</p>
+          </div>
+          <div class="concept-box">
+            <h4>IF com @row</h4>
+            <p>Ex: <code>=IF([Progresso]@row = 1; "Concluído"; "Em andamento")</code> (1 equivale a 100%).</p>
+          </div>
+        </div>
+
+        <div class="ss-shell">
+          <div class="ss-topbar">
+            <div class="formula-bar">
+              <span class="cell-badge">${tasks.find((t) => t.key === state.ssM3Selected).label}</span>
+              <input type="text" class="ss-input" id="m3FormulaInput" value="${escapeHtml(selectedVal)}" placeholder="Digite a fórmula do Smartsheet (comece com =)" />
+            </div>
+          </div>
+          <div class="sheet-scroll">
+            <table class="ss-grid">
+              <thead>
+                <tr>
+                  <th class="row-num">#</th>
+                  <th>Tarefa</th>
+                  <th>[Progresso]</th>
+                  <th>[Horas]</th>
+                  <th>[Status]</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="parent-row">
+                  <td class="row-num">1</td>
+                  <td>Projeto Piloto (Pai)</td>
+                  <td class="target-cell ${state.ssM3Selected === "r1_prog" ? "selected-cell" : ""}" data-key="r1_prog">${evalSSM3Cell("r1_prog")}</td>
+                  <td class="target-cell ${state.ssM3Selected === "r1_horas" ? "selected-cell" : ""}" data-key="r1_horas">${evalSSM3Cell("r1_horas")}</td>
+                  <td>Em andamento</td>
+                </tr>
+                <tr>
+                  <td class="row-num">2</td>
+                  <td class="child-indent">Mapeamento de Dados</td>
+                  <td>100% (1)</td>
+                  <td>10 h</td>
+                  <td class="target-cell ${state.ssM3Selected === "r2_status" ? "selected-cell" : ""}" data-key="r2_status">${evalSSM3Cell("r2_status")}</td>
+                </tr>
+                <tr>
+                  <td class="row-num">3</td>
+                  <td class="child-indent">Testes de Integração</td>
+                  <td>50% (0,5)</td>
+                  <td>14 h</td>
+                  <td>Em andamento</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="exercise-panel">
+          <h3>Desafios de Fórmula</h3>
+          <div class="task-list">
+            ${tasks.map((t) => {
+              const ok = checkSSM3Task(t.key);
+              return `
+                <div class="task-item ${ok ? "passed" : ""}" data-select="${t.key}">
+                  <div><strong>${t.label}:</strong> ${t.desc}</div>
+                  <span class="task-badge">${ok ? "Correto ✓" : "Pendente"}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="m3VerifyBtn">Verificar Fórmulas</button>
+            <button class="btn btn-ghost" id="m3SolveBtn">Preencher Gabarito</button>
+          </div>
+          <div class="feedback" id="m3Feedback"></div>
+        </div>
+
+        <div class="module-footer">
+          <button class="btn" id="ssToM2">← Módulo 2</button>
+          <button class="btn btn-primary" id="ssToM4">Módulo 4 →</button>
+        </div>
+      `;
+
+      document.getElementById("ssToM2").addEventListener("click", () => goToSSModule("m2"));
+      document.getElementById("ssToM4").addEventListener("click", () => goToSSModule("m4"));
+
+      const input = document.getElementById("m3FormulaInput");
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          state.ssM3Formulas[state.ssM3Selected] = input.value.trim();
+          saveState();
+          renderSSM3(container);
+        }
+      });
+      input.addEventListener("input", () => {
+        state.ssM3Formulas[state.ssM3Selected] = input.value;
+        saveState();
+      });
+
+      container.querySelectorAll("[data-key], [data-select]").forEach((el) => {
+        el.addEventListener("click", () => {
+          state.ssM3Selected = el.getAttribute("data-key") || el.getAttribute("data-select");
+          saveState();
+          renderSSM3(container);
+          document.getElementById("m3FormulaInput").focus();
+        });
+      });
+
+      document.getElementById("m3SolveBtn").addEventListener("click", () => {
+        state.ssM3Formulas = {
+          r1_prog: "=AVG(CHILDREN())",
+          r1_horas: "=SUM(CHILDREN())",
+          r2_status: '=IF([Progresso]@row=1;"Concluído";"Em andamento")'
+        };
+        state.ssCompleted.m3 = true;
+        saveState();
+        renderSSM3(container);
+        updateHeaderAndProgress();
+        renderSidebar();
+      });
+
+      document.getElementById("m3VerifyBtn").addEventListener("click", () => {
+        const allOk = tasks.every((t) => checkSSM3Task(t.key));
+        const fb = document.getElementById("m3Feedback");
+        fb.className = "feedback show";
+        if (allOk) {
+          state.ssCompleted.m3 = true;
+          fb.classList.add("success");
+          fb.textContent = "Perfeito! Você dominou CHILDREN() e @row, as duas bases das fórmulas no Smartsheet.";
+        } else {
+          fb.classList.add("error");
+          fb.textContent = "Pressione Enter após digitar cada fórmula. Lembre-se de usar nomes em inglês (SUM, AVG, IF) e [Progresso]@row.";
+        }
+        saveState();
+        updateHeaderAndProgress();
+        renderSidebar();
+      });
+    }
+
+    function renderSSM4(container) {
+      container.innerHTML = `
+        <div class="module-header">
+          <span class="module-tag">Smartsheet • Módulo 4 • Automação</span>
+          <h2>Automações e Alertas</h2>
+          <p class="module-desc">No Smartsheet, você automatiza avisos e aprovações sem programar, combinando três blocos: <strong>Gatilho (Trigger)</strong>, <strong>Condição (Condition)</strong> e <strong>Ação (Action)</strong>.</p>
+        </div>
+
+        <div class="concept-grid">
+          <div class="concept-box">
+            <h4>1. Gatilho (Quando...)</h4>
+            <p>Define o evento inicial: quando uma linha é adicionada/alterada ou quando uma data é atingida.</p>
+          </div>
+          <div class="concept-box">
+            <h4>2. Condição (Onde...)</h4>
+            <p>Filtra apenas as linhas relevantes, evitando spam de e-mails para toda a equipe.</p>
+          </div>
+          <div class="concept-box">
+            <h4>3. Ação (Então...)</h4>
+            <p>Envia alerta por e-mail/Teams, solicita atualização (Update Request) ou pede aprovação.</p>
+          </div>
+        </div>
+
+        <div class="exercise-panel">
+          <h3>Simulador de Fluxo de Trabalho</h3>
+          <p class="mini-tip"><strong>Cenário:</strong> Você quer avisar automaticamente o <em>Responsável</em> da linha sempre que o <em>Status</em> mudar para <em>Atrasado</em>.</p>
+
+          <div class="workflow-grid">
+            <div class="wf-card">
+              <label for="wfTrigger">1. Gatilho (Quando...)</label>
+              <select id="wfTrigger">
+                <option value="">Selecione...</option>
+                <option value="status_change">Quando linhas são alteradas: Status muda para qualquer valor</option>
+                <option value="daily">Todo dia às 08:00</option>
+                <option value="created">Somente quando uma linha nova é criada</option>
+              </select>
+            </div>
+            <div class="wf-card">
+              <label for="wfCondition">2. Condição (Onde...)</label>
+              <select id="wfCondition">
+                <option value="">Selecione...</option>
+                <option value="all">Todas as linhas da planilha</option>
+                <option value="atrasado">Onde Status é igual a "Atrasado"</option>
+                <option value="concluido">Onde Status é igual a "Concluído"</option>
+              </select>
+            </div>
+            <div class="wf-card">
+              <label for="wfAction">3. Ação (Fazer...)</label>
+              <select id="wfAction">
+                <option value="">Selecione...</option>
+                <option value="alert_owner">Alertar alguém: enviar para contato na coluna [Responsável]</option>
+                <option value="lock_row">Bloquear linha permanentemente</option>
+                <option value="delete_row">Excluir linha</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="m4VerifyBtn">Testar Automação</button>
+          </div>
+          <div class="feedback" id="m4Feedback"></div>
+        </div>
+
+        <div class="module-footer">
+          <button class="btn" id="ssToM3">← Módulo 3</button>
+          <button class="btn btn-primary" id="ssToM5">Módulo 5 →</button>
+        </div>
+      `;
+
+      document.getElementById("wfTrigger").value = state.ssM4Workflow.trigger;
+      document.getElementById("wfCondition").value = state.ssM4Workflow.condition;
+      document.getElementById("wfAction").value = state.ssM4Workflow.action;
+
+      document.getElementById("ssToM3").addEventListener("click", () => goToSSModule("m3"));
+      document.getElementById("ssToM5").addEventListener("click", () => goToSSModule("m5"));
+
+      document.getElementById("m4VerifyBtn").addEventListener("click", () => {
+        const trigger = document.getElementById("wfTrigger").value;
+        const condition = document.getElementById("wfCondition").value;
+        const action = document.getElementById("wfAction").value;
+        state.ssM4Workflow = { trigger, condition, action };
+
+        const fb = document.getElementById("m4Feedback");
+        fb.className = "feedback show";
+        if (trigger === "status_change" && condition === "atrasado" && action === "alert_owner") {
+          state.ssCompleted.m4 = true;
+          fb.classList.add("success");
+          fb.textContent = "Fluxo validado! Sempre que o Status mudar para 'Atrasado', apenas o responsável daquela linha receberá o alerta.";
+        } else {
+          fb.classList.add("error");
+          fb.textContent = "Revise os blocos: o gatilho deve monitorar alterações no Status, a condição filtrar por 'Atrasado' e a ação alertar o contato da coluna [Responsável].";
+        }
+        saveState();
+        updateHeaderAndProgress();
+        renderSidebar();
+      });
+    }
+
+    function renderSSM5(container) {
+      container.innerHTML = `
+        <div class="module-header">
+          <span class="module-tag">Smartsheet • Módulo 5 • Entrada e Visibilidade</span>
+          <h2>Formulários, Relatórios e Dashboards</h2>
+          <p class="module-desc">Entenda como coletar dados de forma limpa e consolidar informações de várias planilhas para a liderança.</p>
+        </div>
+
+        <div class="concept-grid">
+          <div class="concept-box">
+            <h4>Formulários (Forms)</h4>
+            <p>Criam novas linhas na planilha sem que o solicitante precise ter acesso ou ver os dados dos outros usuários.</p>
+          </div>
+          <div class="concept-box">
+            <h4>Relatórios (Reports)</h4>
+            <p>Reúnem e filtram linhas de <strong>múltiplas planilhas</strong> em um só lugar. Edições no relatório atualizam a planilha original.</p>
+          </div>
+          <div class="concept-box">
+            <h4>Dashboards</h4>
+            <p>Painéis visuais com métricas (KPIs), gráficos e relatórios incorporados para acompanhamento executivo.</p>
+          </div>
+        </div>
+
+        <div class="exercise-panel">
+          <h3>Prática: Arquitetura da Solução</h3>
+          <div class="workflow-grid">
+            <div class="wf-card">
+              <label for="m5_q1">1. Qual recurso usar para que solicitantes abram chamados sem ver a planilha inteira?</label>
+              <select id="m5_q1">
+                <option value="">Selecione...</option>
+                <option value="form">Formulário (Smartsheet Form)</option>
+                <option value="admin">Compartilhar como Administrador</option>
+                <option value="gantt">Visão de Gantt</option>
+              </select>
+            </div>
+            <div class="wf-card">
+              <label for="m5_q2">2. Qual recurso consolida tarefas atrasadas de 5 planilhas diferentes em uma única lista editável?</label>
+              <select id="m5_q2">
+                <option value="">Selecione...</option>
+                <option value="card">Visão de Cartão</option>
+                <option value="report">Relatório de Linhas (Row Report)</option>
+                <option value="export">Exportar para PDF</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="m5VerifyBtn">Verificar Respostas</button>
+          </div>
+          <div class="feedback" id="m5Feedback"></div>
+        </div>
+
+        <div class="module-footer">
+          <button class="btn" id="ssToM4">← Módulo 4</button>
+          <button class="btn btn-primary" id="ssToM6">Módulo 6 (Quiz Final) →</button>
+        </div>
+      `;
+
+      document.getElementById("m5_q1").value = state.ssM5Answers.q1;
+      document.getElementById("m5_q2").value = state.ssM5Answers.q2;
+
+      document.getElementById("ssToM4").addEventListener("click", () => goToSSModule("m4"));
+      document.getElementById("ssToM6").addEventListener("click", () => goToSSModule("m6"));
+
+      document.getElementById("m5VerifyBtn").addEventListener("click", () => {
+        const q1 = document.getElementById("m5_q1").value;
+        const q2 = document.getElementById("m5_q2").value;
+        state.ssM5Answers = { q1, q2 };
+
+        const fb = document.getElementById("m5Feedback");
+        fb.className = "feedback show";
+        if (q1 === "form" && q2 === "report") {
+          state.ssCompleted.m5 = true;
+          fb.classList.add("success");
+          fb.textContent = "Correto! Formulários protegem a base na entrada e Relatórios consolidam múltiplas planilhas de forma dinâmica.";
+        } else {
+          fb.classList.add("error");
+          fb.textContent = "Quase lá! Formulários coletam novas linhas sem expor a planilha, e Relatórios consolidam várias planilhas.";
+        }
+        saveState();
+        updateHeaderAndProgress();
+        renderSidebar();
+      });
+    }
+
+    function renderSSM6(container) {
+      const qHtml = SS_QUIZ.map((item) => {
+        const chosen = state.ssQuizAnswers[item.id];
+        const optsHtml = item.opts.map((opt, idx) => {
+          let cls = "quiz-opt";
+          if (chosen !== undefined) {
+            if (idx === item.ans) cls += " correct";
+            else if (idx === chosen) cls += " wrong";
+          }
+          return `
+            <label class="${cls}">
+              <input type="radio" name="${item.id}" value="${idx}" ${chosen === idx ? "checked" : ""} />
+              <span>${escapeHtml(opt)}</span>
+            </label>
+          `;
+        }).join("");
+
+        return `
+          <div class="quiz-card">
+            <div class="quiz-q">${escapeHtml(item.q)}</div>
+            <div class="quiz-options">${optsHtml}</div>
+            <div class="quiz-explain ${chosen !== undefined ? "show" : ""}">${escapeHtml(item.explain)}</div>
+          </div>
+        `;
+      }).join("");
+
+      const score = SS_QUIZ.filter((q) => state.ssQuizAnswers[q.id] === q.ans).length;
+      const allAnswered = SS_QUIZ.every((q) => state.ssQuizAnswers[q.id] !== undefined);
+      const passed = allAnswered && score >= 4;
+
+      container.innerHTML = `
+        <div class="module-header">
+          <span class="module-tag">Smartsheet • Módulo 6 • Avaliação Final</span>
+          <h2>Quiz Final de Certificação</h2>
+          <p class="module-desc">Acerte pelo menos 4 de 5 questões para concluir o treinamento de Smartsheet.</p>
+        </div>
+
+        ${qHtml}
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="finishQuizBtn">Finalizar Avaliação</button>
+        </div>
+        <div class="feedback" id="quizFeedback"></div>
+
+        <div class="cert-box ${passed && state.ssCompleted.m6 ? "show" : ""}" id="certBox">
+          <h3>Trilha de Smartsheet Concluída!</h3>
+          <p>Você acertou <strong>${score} de ${SS_QUIZ.length}</strong> questões.</p>
+          <p class="mini-tip" style="margin-top:8px;">Agora você domina tipos de coluna, hierarquia, fórmulas com @row/CHILDREN, automações, formulários e relatórios.</p>
+        </div>
+
+        <div class="module-footer">
+          <button class="btn" id="ssToM5">← Módulo 5</button>
+          <button class="btn" id="ssBackExcel">Voltar para Trilha Excel</button>
+        </div>
+      `;
+
+      document.getElementById("ssToM5").addEventListener("click", () => goToSSModule("m5"));
+      document.getElementById("ssBackExcel").addEventListener("click", () => {
+        state.activeTrack = "excel";
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      container.querySelectorAll(".quiz-options input[type='radio']").forEach((r) => {
+        r.addEventListener("change", (e) => {
+          state.ssQuizAnswers[e.target.name] = Number(e.target.value);
+          saveState();
+          renderSSM6(container);
+        });
+      });
+
+      document.getElementById("finishQuizBtn").addEventListener("click", () => {
+        const fb = document.getElementById("quizFeedback");
+        fb.className = "feedback show";
+        if (!allAnswered) {
+          fb.classList.add("hint");
+          fb.textContent = "Responda todas as 5 questões antes de finalizar.";
+          return;
+        }
+        if (score >= 4) {
+          state.ssCompleted.m6 = true;
+          fb.classList.add("success");
+          fb.textContent = `Parabéns! Nota ${score}/${SS_QUIZ.length}. Módulo 6 concluído!`;
+        } else {
+          fb.classList.add("error");
+          fb.textContent = `Você acertou ${score} de ${SS_QUIZ.length}. Revise as explicações acima e tente atingir pelo menos 4 acertos.`;
+        }
+        saveState();
+        updateHeaderAndProgress();
+        renderSidebar();
+        if (state.ssCompleted.m6) document.getElementById("certBox").classList.add("show");
+      });
+    }
+
+    // =========================================================================
+    // EVENTOS GLOBAIS
+    // =========================================================================
+    document.querySelectorAll(".track-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeTrack = btn.getAttribute("data-track-btn");
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm("Deseja apagar todas as respostas e reiniciar o progresso das duas trilhas?")) {
+        state = defaultState();
+        saveState();
+        renderAll();
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
